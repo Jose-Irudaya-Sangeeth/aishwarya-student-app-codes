@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - Student Records</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      padding: 30px;
+      text-align: center;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 15px 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      margin-bottom: 25px;
+    }
+    .welcome {
+      font-weight: bold;
+      color: #0077b6;
+      font-size: 18px;
+    }
+    h2 {
+      color: #0077b6;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 95%;
+      margin: auto;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background: #0077b6;
+      color: white;
+    }
+    tr:nth-child(even) {
+      background: #f0f8ff;
+    }
+    tr:hover {
+      background: #d0f0ff;
+    }
+    img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .link, .btn, .logout-btn {
+      margin: 10px 5px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    .link {
+      background: #90e0ef;
+      color: #0077b6;
+    }
+    .link:hover {
+      background: #48cae4;
+      color: white;
+    }
+    .btn {
+      background: #ff6f61;
+      color: white;
+    }
+    .btn:hover {
+      background: #ff3b2e;
+    }
+    .logout-btn {
+      background: #03045e;
+      color: white;
+    }
+    .logout-btn:hover {
+      background: #023e8a;
+    }
+    .delete-btn {
+      background: #ff6f61;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      background: #e63946;
+    }
+
+    /* Popup */
+    .popup {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #0077b6, #00b4d8);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      font-weight: bold;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.4s ease;
+      z-index: 9999;
+    }
+    .popup.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="welcome" id="welcomeText">👋 Welcome, Admin Aishwarya</div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </header>
+
+  <h2>Registered Students</h2>
+
+  <table id="studentTable">
+    <tr>
+      <th>Name</th>
+      <th>Grade</th>
+      <th>Date of Birth</th>
+      <th>Email</th>
+      <th>Hobby</th>
+      <th>Action</th>
+    </tr>
+  </table>
+
+  <div style="margin-top: 20px;">
+    <a class="link" href="register.html">Back to Register</a>
+    <button class="btn" onclick="deleteAll()">Delete All Students</button>
+  </div>
+
+  <div id="popup" class="popup"></div>
+
+  <script>
+    
+    // 🚫 Protect Page - Only Admins can access
+    if (localStorage.getItem("isAdminLoggedIn") !== "true") {
+      window.location.href = "admin_login.html";
+    }
+
+    // Get stored admin email if available
+    const adminEmail = localStorage.getItem("adminEmail") || "admin@school.com";
+    document.getElementById("welcomeText").textContent = `👋 Welcome, Admin Aishwarya (${adminEmail})`;
+
+    const table = document.getElementById("studentTable");
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+
+    console.log(students);
+
+    // 🎉 Popup Message Function
+    function showPopup(message) {
+      const popup = document.getElementById("popup");
+      popup.textContent = message;
+      popup.classList.add("show");
+      setTimeout(() => popup.classList.remove("show"), 2500);
+    }
+
+    // 📋 Load Students into Table
+    function loadStudents() {
+      table.innerHTML = `
+        <tr>
+          <th>Name</th>
+          <th>Grade</th>
+          <th>Date of Birth</th>
+          <th>Email</th>
+          <th>Password</th>
+          <th>Hobby</th>
+          <th>Action</th>
+        </tr>`;
+
+      students.forEach((student, index) => {
+        const row = table.insertRow();
+
+        // Other details
+        row.insertCell(0).innerText = student.name;
+        row.insertCell(1).innerText = student.grade;
+        row.insertCell(2).innerText = student.dob;
+        row.insertCell(3).innerText = student.email;
+        row.insertCell(4).innerText = student.pwd;
+        row.insertCell(5).innerText = student.hobby;
+        
+        // Delete Button
+        const actionCell = row.insertCell(6);
+        const deleteBtn = document.createElement("button");
+        deleteBtn.innerText = "Delete";
+        deleteBtn.classList.add("delete-btn");
+        deleteBtn.onclick = () => deleteStudent(index);
+        actionCell.appendChild(deleteBtn);
+      });
+    }
+
+    // ❌ Delete One Student
+    function deleteStudent(index) {
+      if (confirm("Are you sure you want to delete this student?")) {
+        students.splice(index, 1);
+        localStorage.setItem("students", JSON.stringify(students));
+        loadStudents();
+        showPopup("🗑️ Student deleted successfully!");
+      }
+    }
+
+    // ⚠️ Delete All Students
+    function deleteAll() {
+      if (confirm("Are you sure you want to delete ALL students?")) {
+        localStorage.removeItem("students");
+        students = [];
+        loadStudents();
+        showPopup("🗑️ All students deleted!");
+      }
+    }
+
+    // 🚪 Logout Function
+    function logout() {
+      localStorage.removeItem("isAdminLoggedIn");
+      localStorage.removeItem("adminEmail");
+      showPopup("👋 Logging out...");
+      setTimeout(() => {
+        window.location.href = "admin_login.html";
+      }, 1200);
+    }
+
+    loadStudents();
+  </script>
+</body>
+</html>

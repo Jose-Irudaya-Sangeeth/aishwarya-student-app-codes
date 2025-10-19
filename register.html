@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Registration</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: center;
+    }
+    h2 {
+      color: #ff6f61;
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #ff6f61;
+    }
+    button {
+      background: #ff6f61;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ff3b2e;
+    }
+    .link {
+      margin-top: 15px;
+      display: block;
+      color: #333;
+      text-decoration: none;
+    }
+    .link:hover {
+      color: #ff6f61;
+    }
+
+    /* Stylish Popup */
+    .popup {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #ff6f61, #ffb347);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      font-weight: bold;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.4s ease;
+      z-index: 9999;
+    }
+    .popup.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Register Student</h2>
+    <form id="registerForm">
+      <label>Name:</label>
+      <input type="text" id="name" required>
+
+      <label>Grade:</label>
+      <input type="text" id="grade" required>
+
+      <label>Date of Birth:</label>
+      <input type="date" id="dob" required>
+
+      <label>Email:</label>
+      <input type="email" id="email" required>
+
+      <label>Password:</label>
+      <input type="password" id="pwd" required>
+
+      <label>Confirm Password:</label>
+      <input type="password" id="cpwd" required>
+
+      <label>Hobby:</label>
+      <input type="text" id="hobby" required>
+
+      <button type="submit">Register</button>
+    </form>
+    <a class="link" href="admin_login.html">Admin Login 🔐</a>
+    <a class="link" href="login.html">Student Login 🔐</a>
+  </div>
+
+  <div id="popup" class="popup"></div>
+
+  <script>
+    const form = document.getElementById("registerForm");
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      // Get values
+      const student = {
+        name: document.getElementById("name").value,
+        grade: document.getElementById("grade").value,
+        dob: document.getElementById("dob").value,
+        email: document.getElementById("email").value,
+        pwd: document.getElementById("pwd").value,
+        cpwd: document.getElementById("cpwd").value,
+        hobby: document.getElementById("hobby").value
+      };
+
+      // Retrieve existing data from localStorage
+      let students = JSON.parse(localStorage.getItem("students")) || [];
+
+      // Add new student
+      students.push(student);
+
+      // Save back to localStorage
+      localStorage.setItem("students", JSON.stringify(students));
+
+      //popup modern
+      function showPopup(message) {
+        const popup = document.getElementById("popup");
+        popup.textContent = message;
+        popup.classList.add("show");
+
+        setTimeout(() => {
+          popup.classList.remove("show");
+        }, 2500); // disappears after 2.5 sec
+      }
+
+      showPopup("🎉 Student Registered Successfully!");
+      //alert("Student Registered Successfully!");
+
+      form.reset();
+
+      window.location.href = "login.html";
+
+    });
+  </script>
+</body>
+</html>

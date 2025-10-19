@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Home Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #84fab0, #8fd3f4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      width: 400px;
+    }
+    h1 {
+      color: #0077b6;
+    }
+    .btn {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: #ff6f61;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #ff3b2e;
+    }
+
+    .info{
+      text-align: left;
+      margin-top: 15px;
+    }
+
+    .info p {
+      background: #f0f8ff;
+      margin: 8px 0;
+      padding: 20px;
+      border-radius: 10px;
+      font-weight: 500;
+    }    
+    button{
+      margin-top: 20px;
+      background: linear-gradient(135deg,#00b4d8,#0077b6);
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="welcomeMsg">Welcome!</h1>
+    <div class="info" id="studentInfo"></div>
+    <a class="btn" href="login.html" onclick="logout()">Logout</a>
+  </div>
+
+  <script>
+    // only opens this login page if student email and pwd is correct
+    const loggedInEmail = localStorage.getItem("loggedInStudent");
+    if(!loggedInEmail){
+      window.location.href="login.html";
+    }
+    
+    const student = JSON.parse(localStorage.getItem("loggedInStudent"));
+
+    console.log(student);
+
+    const infoDiv = document.getElementById("studentInfo");
+
+
+    if (student) {
+      document.getElementById("welcomeMsg").innerText = `Welcome, ${student.name}! 🎉`;
+
+      infoDiv.innerHTML = `
+                <p><strong> Name:</strong> ${student.name}</p>
+                <p><strong> Email:</strong> ${student.email}</p>
+                <p><strong> DOB:</strong> ${student.dob}</p>
+                <p><strong> Password:</strong> ${student.pwd}</p>
+                <p><strong> Hobby:</strong> ${student.hobby}</p>  
+                <button onclick="window.location.href='test.html'">🧠Take Web Development Test</button>       
+      `;
+    } else {
+      window.location.href = "login.html"; // if not logged in, redirect
+    }
+
+    function logout() {
+      localStorage.removeItem("loggedInStudent");
+    }
+  </script>
+</body>
+</html>
